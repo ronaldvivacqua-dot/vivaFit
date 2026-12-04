@@ -156,6 +156,74 @@
   }
   textarea.field-input { resize: vertical; min-height: 60px; }
 
+
+  /* Habits tab */
+  .habit-head { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:6px; }
+  .habit-score { font-family:'Oswald',sans-serif; font-size:22px; }
+  .habit-score small { font-family:'Inter',sans-serif; font-size:12px; color:var(--gray); opacity:.75; margin-left:4px; }
+  .cat-label {
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--accent2); text-transform:uppercase;
+    letter-spacing:.08em; margin:18px 0 6px; display:flex; justify-content:space-between;
+  }
+  .habit-row {
+    display:flex; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--panel-raised);
+    border-radius:12px; padding:12px 14px; margin-top:8px; cursor:pointer; user-select:none;
+  }
+  .habit-row.done { border-color:var(--accent2); background:var(--accent2-soft); }
+  .habit-check {
+    flex:0 0 auto; width:26px; height:26px; border-radius:8px; border:2px solid var(--gray);
+    display:flex; align-items:center; justify-content:center; font-size:16px; color:transparent; opacity:.8;
+  }
+  .habit-row.done .habit-check { background:var(--accent2); border-color:var(--accent2); color:var(--bg); opacity:1; font-weight:700; }
+  .habit-name { font-size:15px; }
+  .habit-sub { font-size:11.5px; color:var(--gray); opacity:.7; margin-top:2px; }
+  .badge { font-family:'IBM Plex Mono',monospace; font-size:9.5px; background:var(--teal-soft); color:var(--cream); border-radius:6px; padding:1px 6px; margin-left:6px; text-transform:uppercase; }
+  .link-btn { background:none; border:none; color:var(--teal); font-family:'Inter',sans-serif; font-weight:600; font-size:13px; cursor:pointer; padding:10px 0; }
+  .seg { display:flex; gap:6px; margin:14px 0 10px; }
+  .seg button {
+    flex:1; padding:9px; border-radius:8px; border:1.5px solid var(--panel-raised); background:transparent;
+    color:var(--cream); font-family:'Inter',sans-serif; font-size:13px; cursor:pointer;
+  }
+  .seg button.selected { border-color:var(--accent2); background:var(--accent2-soft); }
+  .range-nav { display:flex; align-items:center; justify-content:space-between; margin:6px 0 12px; }
+  .range-nav button { background:var(--panel); border:none; color:var(--cream); width:36px; height:36px; border-radius:10px; font-size:16px; cursor:pointer; }
+  .range-nav button:disabled { opacity:.3; cursor:default; }
+  .range-label { font-family:'Oswald',sans-serif; font-size:17px; }
+  .summary-card { background:var(--panel); border-radius:14px; padding:16px; display:flex; gap:18px; align-items:center; }
+  .summary-pct { font-family:'Oswald',sans-serif; font-size:44px; line-height:1; color:var(--accent2); }
+  .summary-text { font-size:13px; color:var(--gray); line-height:1.5; }
+  .bar { height:7px; border-radius:4px; background:var(--panel-raised); overflow:hidden; }
+  .bar > span { display:block; height:100%; background:var(--accent2); border-radius:4px; }
+  .prog-cat { background:var(--panel); border-radius:14px; padding:14px; margin-top:12px; }
+  .prog-cat-head { display:flex; justify-content:space-between; font-family:'Oswald',sans-serif; font-size:16px; margin-bottom:8px; }
+  .prog-habit { margin-top:10px; font-size:13px; }
+  .prog-habit-top { display:flex; justify-content:space-between; margin-bottom:4px; color:var(--gray); }
+  .week-grid { background:var(--panel); border-radius:14px; padding:12px 12px 6px; margin-top:12px; overflow-x:auto; }
+  .week-row { display:grid; grid-template-columns: 1fr repeat(7, 26px); gap:4px; align-items:center; padding:5px 0; font-size:12.5px; }
+  .week-row .nm { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--gray); }
+  .week-row.hd { font-family:'IBM Plex Mono',monospace; font-size:10px; opacity:.7; text-transform:uppercase; }
+  .week-row.hd span { text-align:center; }
+  .dot { width:20px; height:20px; border-radius:6px; margin:0 auto; border:1.5px solid var(--panel-raised); }
+  .dot.on { background:var(--accent2); border-color:var(--accent2); }
+  .dot.off { opacity:.25; border-style:dashed; }
+  .heat-card { background:var(--panel); border-radius:14px; padding:14px; margin-top:12px; }
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+  .cal .hd { font-family:'IBM Plex Mono',monospace; font-size:10px; text-align:center; opacity:.6; text-transform:uppercase; }
+  .cal .cell, .ycell { border-radius:6px; background:var(--panel-raised); }
+  .cal .cell { aspect-ratio:1; font-size:11px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--cream); }
+  .cal .cell.future { opacity:.25; cursor:default; }
+  .cal .cell.today { outline:2px solid var(--cream); outline-offset:1px; }
+  .year-grid { display:grid; grid-template-columns:24px repeat(31, 1fr); gap:2px; align-items:center; }
+  .year-grid .ml { font-family:'IBM Plex Mono',monospace; font-size:9.5px; opacity:.65; }
+  .ycell { aspect-ratio:1; cursor:pointer; }
+  .ycell.none { background:transparent; cursor:default; }
+  .ycell.future { opacity:.25; cursor:default; }
+  .legend { display:flex; align-items:center; gap:4px; justify-content:flex-end; font-size:10.5px; color:var(--gray); opacity:.75; margin-top:10px; }
+  .legend i { width:12px; height:12px; border-radius:3px; display:inline-block; }
+  .habit-edit-row { background:var(--bg); border-radius:10px; padding:10px; margin-top:10px; }
+  .habit-edit-row .field-row { margin-top:8px; align-items:center; }
+  select.field-input.sm { padding:9px 10px; font-size:14px; }
+
   @media (max-width: 420px) {
     .wordmark { font-size: 17px; }
   }
@@ -182,6 +250,27 @@
 
   const DEFAULT_EXERCISES = ["Front Squat", "Back Squat", "Deadlift", "Bench Press", "Shoulder Press", "Clean"];
 
+  // Daily habits. Each is a yes/no checkbox per day; weeklyGoal is how many
+  // days per week count as 100% compliance (e.g. Workout 4 = four days).
+  // The Workout habit also checks itself on any day with a logged result.
+  const HABIT_CATEGORIES = ["Sleep", "Train", "Eat", "Think", "Connect"];
+  const DEFAULT_HABITS = [
+    { id: "bedtime",  name: "Consistent bedtime",              category: "Sleep",   weeklyGoal: 7 },
+    { id: "sleep8",   name: "8 hours of sleep",                category: "Sleep",   weeklyGoal: 7 },
+    { id: "screens",  name: "Screens off 30 min before bed",   category: "Sleep",   weeklyGoal: 7 },
+    { id: "workout",  name: "Workout",                         category: "Train",   weeklyGoal: 4, auto: "workout" },
+    { id: "steps",    name: "Step goal",                       category: "Train",   weeklyGoal: 7 },
+    { id: "mobility", name: "10 min of mobility",              category: "Train",   weeklyGoal: 4 },
+    { id: "food",     name: "Track food",                      category: "Eat",     weeklyGoal: 7 },
+    { id: "protein",  name: "Hit protein goal",                category: "Eat",     weeklyGoal: 7 },
+    { id: "water",    name: "Water goal",                      category: "Eat",     weeklyGoal: 7 },
+    { id: "create",   name: "Create something",                category: "Think",   weeklyGoal: 7 },
+    { id: "verse",    name: "Bible verse",                     category: "Think",   weeklyGoal: 7 },
+    { id: "talk",     name: "Talk to a loved one",             category: "Connect", weeklyGoal: 7 },
+    { id: "thanks",   name: "Say thank you",                   category: "Connect", weeklyGoal: 7 },
+    { id: "hug",      name: "Give a hug",                      category: "Connect", weeklyGoal: 7 },
+  ];
+
   // ---------------------------------------------------------------
   // STATE
   // ---------------------------------------------------------------
@@ -189,9 +278,13 @@
   let tokenClient = null;
   let schedule = { workoutsByDate: {} };   // read-only, from the shared file
   let logFileId = null;
-  let log = { exercises: [...DEFAULT_EXERCISES], entries: [] }; // this member's own data
+  let log; // this member's own data (lifts, habits, daily checks); initialised just below, once the helpers exist
   let selectedDate = new Date();
-  let activeTab = "log"; // "log" | "progress"
+  let activeTab = "log"; // "log" | "habits" | "progress"
+  let habitSheet = false;           // is the edit-habits sheet open
+  let progressMode = "lifts";       // "lifts" | "habits" inside the Progress tab
+  let habitRange = "week";          // "week" | "month" | "year"
+  let habitAnchor = new Date();     // any date inside the range being viewed
   let sheet = null; // null | { partTitle }
   let entryType = "lift"; // "lift" | "metcon" | "note" — within the add-entry sheet
   let progressExercise = null;
@@ -209,6 +302,33 @@
   const fullLabel = (d) => d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
   const uid = () => Math.random().toString(36).slice(2, 10);
   const escapeHtml = (str) => { const d = document.createElement("div"); d.innerText = str == null ? "" : String(str); return d.innerHTML; };
+
+  const escapeAttr = (str) => escapeHtml(str).replace(/"/g, "&quot;");
+  const parseKey = (k) => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+  const mondayOf = (d) => addDays(d, -((d.getDay() + 6) % 7)); // weeks run Monday to Sunday
+
+  function newLog() {
+    return {
+      exercises: [...DEFAULT_EXERCISES],
+      entries: [],
+      habits: DEFAULT_HABITS.map((h) => ({ ...h, active: true })),
+      habitLog: {},
+      habitsStart: toKey(new Date()),
+    };
+  }
+  // Older log files have no habit data; fill it in without touching their lifts.
+  function normalizeLog(data) {
+    const base = newLog();
+    return {
+      exercises: data.exercises && data.exercises.length ? data.exercises : base.exercises,
+      entries: data.entries || [],
+      habits: data.habits && data.habits.length ? data.habits : base.habits,
+      habitLog: data.habitLog || {},
+      habitsStart: data.habitsStart || base.habitsStart,
+    };
+  }
+
+  log = newLog();
 
   function currentWorkout() {
     const key = toKey(selectedDate);
@@ -263,7 +383,7 @@
   function signOut() {
     accessToken = null;
     logFileId = null;
-    log = { exercises: [...DEFAULT_EXERCISES], entries: [] };
+    log = newLog();
     render();
   }
 
@@ -292,7 +412,7 @@
         {
           method: "PATCH",
           headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
-          body: JSON.stringify({ exercises: [...DEFAULT_EXERCISES], entries: [] }),
+          body: JSON.stringify(newLog()),
         }
       );
     } catch (err) {
@@ -310,10 +430,9 @@
       );
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
-      log = {
-        exercises: data.exercises && data.exercises.length ? data.exercises : [...DEFAULT_EXERCISES],
-        entries: data.entries || [],
-      };
+      log = normalizeLog(data);
+      // First time a pre-habits file loads: save so the habit start date sticks.
+      if (!data.habitsStart || !data.habits) scheduleSave();
     } catch (err) {
       console.error("Couldn't load your log:", err);
     }
@@ -376,17 +495,20 @@
       </header>
       <div class="tabs">
         <button class="tab-btn ${activeTab === "log" ? "selected" : ""}" onclick="setTab('log')">Log</button>
+        <button class="tab-btn ${activeTab === "habits" ? "selected" : ""}" onclick="setTab('habits')">Habits</button>
         <button class="tab-btn ${activeTab === "progress" ? "selected" : ""}" onclick="setTab('progress')">Progress</button>
       </div>
       <div id="tab-body"></div>
       ${sheet ? renderSheet() : ""}
+      ${habitSheet ? renderHabitSheet() : ""}
     `;
 
     if (activeTab === "log") renderLogTab();
+    else if (activeTab === "habits") renderHabitsTab();
     else renderProgressTab();
   }
 
-  window.setTab = (tab) => { activeTab = tab; sheet = null; render(); };
+  window.setTab = (tab) => { activeTab = tab; sheet = null; habitSheet = false; render(); };
 
   // ---------------------------------------------------------------
   // LOG TAB
@@ -616,6 +738,22 @@
   // ---------------------------------------------------------------
   function renderProgressTab() {
     const body = document.getElementById("tab-body");
+    if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+    body.innerHTML = `
+      <main>
+        <div class="seg">
+          <button class="${progressMode === "lifts" ? "selected" : ""}" onclick="setProgressMode('lifts')">Lifts</button>
+          <button class="${progressMode === "habits" ? "selected" : ""}" onclick="setProgressMode('habits')">Habits</button>
+        </div>
+        <div id="progress-body"></div>
+      </main>`;
+    if (progressMode === "habits") renderHabitProgress();
+    else renderLiftProgress();
+  }
+  window.setProgressMode = (m) => { progressMode = m; renderProgressTab(); };
+
+  function renderLiftProgress() {
+    const body = document.getElementById("progress-body");
     const liftEntries = log.entries.filter((e) => e.type === "lift");
     const exercises = log.exercises.filter((ex) => liftEntries.some((e) => e.exercise === ex));
 
@@ -624,7 +762,7 @@
     }
 
     if (!progressExercise) {
-      body.innerHTML = `<main><div class="no-data">Log a few lifts to see progression charts here.</div></main>`;
+      body.innerHTML = `<div class="no-data">Log a few lifts to see progression charts here.</div>`;
       return;
     }
 
@@ -636,20 +774,18 @@
       repOptions.map((r) => `<option value="${r}" ${String(progressReps) === String(r) ? "selected" : ""}>${r} rep${r === 1 ? "" : "s"}</option>`).join("");
 
     body.innerHTML = `
-      <main>
-        <div class="filters-row">
-          <select class="filter-select" id="progress-exercise" onchange="onProgressExerciseChange(this.value)">${exerciseOptionsHtml}</select>
-          <select class="filter-select" id="progress-reps" onchange="onProgressRepsChange(this.value)">${repOptionsHtml}</select>
-        </div>
-        <div class="chart-wrap"><canvas id="progress-chart" height="220"></canvas></div>
-        <div id="history-list" class="history-list"></div>
-      </main>
+      <div class="filters-row">
+        <select class="filter-select" id="progress-exercise" onchange="onProgressExerciseChange(this.value)">${exerciseOptionsHtml}</select>
+        <select class="filter-select" id="progress-reps" onchange="onProgressRepsChange(this.value)">${repOptionsHtml}</select>
+      </div>
+      <div class="chart-wrap"><canvas id="progress-chart" height="220"></canvas></div>
+      <div id="history-list" class="history-list"></div>
     `;
 
     drawProgressChart();
   }
 
-  window.onProgressExerciseChange = (val) => { progressExercise = val; progressReps = "all"; renderProgressTab(); };
+  window.onProgressExerciseChange = (val) => { progressExercise = val; progressReps = "all"; renderLiftProgress(); };
   window.onProgressRepsChange = (val) => { progressReps = val; drawProgressChart(); };
 
   function drawProgressChart() {
@@ -705,6 +841,370 @@
     historyEl.innerHTML = filtered.slice().reverse().map((e) =>
       `<div class="history-row"><span>${e.date}</span><span>${e.weight}${e.unit || "lb"} × ${e.reps}</span></div>`
     ).join("");
+  }
+
+
+  // ---------------------------------------------------------------
+  // HABITS — data helpers
+  // ---------------------------------------------------------------
+  const activeHabits = () => log.habits.filter((h) => h.active !== false);
+  const workoutLogged = (key) => log.entries.some((e) => e.date === key);
+  // A day's check is the member's own tap if there is one; otherwise the
+  // Workout habit falls back to "did you log a result that day".
+  function autoValue(h, key) { return h.auto === "workout" ? workoutLogged(key) : false; }
+  function isDone(h, key) {
+    const day = log.habitLog[key];
+    if (day && day[h.id] !== undefined) return !!day[h.id];
+    return autoValue(h, key);
+  }
+  function trackingStart() {
+    const keys = Object.keys(log.habitLog);
+    return keys.reduce((a, k) => (k < a ? k : a), log.habitsStart || toKey(new Date()));
+  }
+  function weekDone(h, anchorDate) {
+    const todayK = toKey(new Date());
+    let n = 0;
+    for (let d = mondayOf(anchorDate), i = 0; i < 7; i++, d = addDays(d, 1)) {
+      const k = toKey(d);
+      if (k <= todayK && isDone(h, k)) n++;
+    }
+    return n;
+  }
+  function dayFraction(key) {
+    const hs = activeHabits();
+    if (!hs.length) return 0;
+    return hs.filter((h) => isDone(h, key)).length / hs.length;
+  }
+
+  // Compliance over a date range. Each Monday-to-Sunday week is scored on
+  // its own: credit per habit = min(days done, weekly goal). A week that is
+  // only partly inside the range (the current week, or a week cut by the
+  // month edge or the day tracking began) scales its goal to the days
+  // counted, rounded up, so nobody is marked down for days that haven't
+  // happened yet.
+  function habitStats(start, end) {
+    const todayK = toKey(new Date());
+    const hs = activeHabits();
+    let sK = toKey(start), eK = toKey(end);
+    if (sK < trackingStart()) sK = trackingStart();
+    if (eK > todayK) eK = todayK;
+    if (sK > eK || !hs.length) return null;
+
+    const byHabit = {};
+    hs.forEach((h) => { byHabit[h.id] = { done: 0, target: 0, credit: 0 }; });
+    let perfectDays = 0, daysCounted = 0;
+
+    for (let d = parseKey(sK); toKey(d) <= eK; d = addDays(d, 1)) {
+      daysCounted++;
+      if (dayFraction(toKey(d)) === 1) perfectDays++;
+    }
+    for (let w = mondayOf(parseKey(sK)); toKey(w) <= eK; w = addDays(w, 7)) {
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const k = toKey(addDays(w, i));
+        if (k >= sK && k <= eK) days.push(k);
+      }
+      const full = days.length === 7;
+      hs.forEach((h) => {
+        const done = days.filter((k) => isDone(h, k)).length;
+        const target = full ? h.weeklyGoal : Math.min(h.weeklyGoal, Math.ceil(h.weeklyGoal * days.length / 7));
+        const r = byHabit[h.id];
+        r.done += done; r.target += target; r.credit += Math.min(done, target);
+      });
+    }
+    const byCat = {};
+    let credit = 0, target = 0;
+    hs.forEach((h) => {
+      const r = byHabit[h.id];
+      const c = byCat[h.category] || (byCat[h.category] = { credit: 0, target: 0 });
+      c.credit += r.credit; c.target += r.target;
+      credit += r.credit; target += r.target;
+    });
+    return { byHabit, byCat, overall: target ? credit / target : 0, perfectDays, daysCounted, startK: sK, endK: eK };
+  }
+  const pctText = (credit, target) => (target ? Math.round((credit / target) * 100) + "%" : "–");
+
+  // ---------------------------------------------------------------
+  // HABITS TAB — daily checklist
+  // ---------------------------------------------------------------
+  function categoryOrder(hs) {
+    const extra = Array.from(new Set(hs.map((h) => h.category))).filter((c) => !HABIT_CATEGORIES.includes(c));
+    return [...HABIT_CATEGORIES, ...extra];
+  }
+
+  function renderHabitsTab() {
+    const body = document.getElementById("tab-body");
+    const today = new Date();
+    if (toKey(selectedDate) > toKey(today)) selectedDate = today; // habits can't be checked ahead of time
+    const key = toKey(selectedDate);
+
+    const chips = Array.from({ length: 28 }, (_, i) => addDays(today, i - 27)).map((d) => {
+      const k = toKey(d);
+      return `<div class="date-chip ${k === key ? "selected" : ""}" onclick="selectHabitDate('${k}')">
+        <div class="day">${dayLabel(d)}</div><div class="num">${d.getDate()}</div></div>`;
+    }).join("");
+
+    const hs = activeHabits();
+    const doneCount = hs.filter((h) => isDone(h, key)).length;
+
+    const groups = categoryOrder(hs).map((cat) => {
+      const rows = hs.filter((h) => h.category === cat);
+      if (!rows.length) return "";
+      const catDone = rows.filter((h) => isDone(h, key)).length;
+      return `
+        <div class="cat-label"><span>${escapeHtml(cat)}</span><span>${catDone}/${rows.length}</span></div>
+        ${rows.map((h) => {
+          const done = isDone(h, key);
+          const isAuto = h.auto === "workout" && done && !(log.habitLog[key] && log.habitLog[key][h.id] !== undefined);
+          return `
+            <div class="habit-row ${done ? "done" : ""}" onclick="toggleHabit('${h.id}')">
+              <div class="habit-check">✓</div>
+              <div>
+                <div class="habit-name">${escapeHtml(h.name)}${isAuto ? '<span class="badge">auto</span>' : ""}</div>
+                <div class="habit-sub">${weekDone(h, selectedDate)} of ${h.weeklyGoal} this week${isAuto ? " · from your logged workout" : ""}</div>
+              </div>
+            </div>`;
+        }).join("")}`;
+    }).join("");
+
+    body.innerHTML = `
+      <div class="date-strip">${chips}</div>
+      <main>
+        <div class="habit-head">
+          <div>
+            <div class="day-label">${fullLabel(selectedDate)}</div>
+            <div class="habit-score">${doneCount}<small>of ${hs.length} habits</small></div>
+          </div>
+          <button class="link-btn" onclick="openHabitSheet()">Edit habits</button>
+        </div>
+        ${groups || '<div class="empty-hint">No habits yet. Tap Edit habits to add some.</div>'}
+      </main>`;
+    const sel = body.querySelector(".date-chip.selected");
+    if (sel && sel.scrollIntoView) sel.scrollIntoView({ inline: "center", block: "nearest" });
+  }
+
+  window.selectHabitDate = (k) => { selectedDate = parseKey(k); renderHabitsTab(); };
+
+  window.toggleHabit = (id) => {
+    const h = log.habits.find((x) => x.id === id);
+    if (!h) return;
+    const key = toKey(selectedDate);
+    const next = !isDone(h, key);
+    const day = log.habitLog[key] || (log.habitLog[key] = {});
+    // Store only what differs from the default, so the file stays small.
+    if (next === autoValue(h, key)) delete day[id];
+    else day[id] = next;
+    if (Object.keys(day).length === 0) delete log.habitLog[key];
+    scheduleSave();
+    renderHabitsTab();
+  };
+
+  // ---------------------------------------------------------------
+  // HABITS — edit sheet
+  // ---------------------------------------------------------------
+  function renderHabitSheet() {
+    const rows = activeHabits().map((h) => `
+      <div class="habit-edit-row">
+        <input type="text" class="field-input" value="${escapeAttr(h.name)}" onchange="updateHabit('${h.id}','name',this.value)" />
+        <div class="field-row">
+          <select class="field-input sm" onchange="updateHabit('${h.id}','category',this.value)">
+            ${categoryOrder(log.habits).map((c) => `<option ${c === h.category ? "selected" : ""}>${escapeHtml(c)}</option>`).join("")}
+          </select>
+          <select class="field-input sm" onchange="updateHabit('${h.id}','weeklyGoal',this.value)">
+            ${[1, 2, 3, 4, 5, 6, 7].map((n) => `<option value="${n}" ${n === h.weeklyGoal ? "selected" : ""}>${n} day${n === 1 ? "" : "s"}/wk</option>`).join("")}
+          </select>
+          <button class="entry-del" onclick="removeHabit('${h.id}')" title="Remove">✕</button>
+        </div>
+      </div>`).join("");
+    return `
+      <div class="sheet-backdrop" onclick="closeHabitSheet(event)">
+        <div class="sheet" onclick="event.stopPropagation()">
+          <div class="sheet-handle"></div>
+          <div class="sheet-title-row">
+            <span class="sheet-title">Edit habits</span>
+            <button class="icon-btn" onclick="closeHabitSheet()">✕</button>
+          </div>
+          <div class="habit-sub" style="margin-bottom:4px;">The days-per-week number is the goal that counts as 100% compliance. Removed habits keep their history.</div>
+          ${rows}
+          <button class="btn ghost block" style="margin-top:14px;" onclick="addHabit()">+ Add habit</button>
+        </div>
+      </div>`;
+  }
+  window.openHabitSheet = () => { habitSheet = true; render(); };
+  window.closeHabitSheet = (e) => { if (e && e.target !== e.currentTarget) return; habitSheet = false; render(); };
+  window.updateHabit = (id, field, value) => {
+    const h = log.habits.find((x) => x.id === id);
+    if (!h) return;
+    if (field === "weeklyGoal") h.weeklyGoal = Math.max(1, Math.min(7, parseInt(value, 10) || 7));
+    else if (field === "name") { const v = value.trim(); if (v) h.name = v; }
+    else h[field] = value;
+    scheduleSave();
+  };
+  window.removeHabit = (id) => {
+    const h = log.habits.find((x) => x.id === id);
+    if (!h) return;
+    h.active = false;
+    scheduleSave();
+    render();
+  };
+  window.addHabit = () => {
+    log.habits.push({ id: uid(), name: "New habit", category: "Think", weeklyGoal: 7, active: true });
+    scheduleSave();
+    render();
+  };
+
+  // ---------------------------------------------------------------
+  // HABITS — progress (week / month / year)
+  // ---------------------------------------------------------------
+  function habitRangeFor(range, anchor) {
+    if (range === "week") {
+      const s = mondayOf(anchor), e = addDays(s, 6);
+      const fmt = (d) => d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      return { start: s, end: e, label: `${fmt(s)} – ${fmt(e)}` };
+    }
+    if (range === "month") {
+      const s = new Date(anchor.getFullYear(), anchor.getMonth(), 1), e = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0);
+      return { start: s, end: e, label: s.toLocaleDateString(undefined, { month: "long", year: "numeric" }) };
+    }
+    return { start: new Date(anchor.getFullYear(), 0, 1), end: new Date(anchor.getFullYear(), 11, 31), label: String(anchor.getFullYear()) };
+  }
+  const shade = (f) => (f <= 0 ? "var(--panel-raised)" : `rgba(81,184,182,${(0.2 + 0.8 * f).toFixed(2)})`);
+
+  window.setHabitRange = (r) => { habitRange = r; renderHabitProgress(); };
+  window.shiftHabitRange = (dir) => {
+    const a = habitAnchor;
+    if (habitRange === "week") habitAnchor = addDays(a, 7 * dir);
+    else if (habitRange === "month") habitAnchor = new Date(a.getFullYear(), a.getMonth() + dir, 1);
+    else habitAnchor = new Date(a.getFullYear() + dir, 0, 1);
+    renderHabitProgress();
+  };
+  window.goToHabitDay = (k) => {
+    if (k > toKey(new Date())) return;
+    selectedDate = parseKey(k); activeTab = "habits"; render();
+  };
+
+  function renderHabitProgress() {
+    const host = document.getElementById("progress-body");
+    const r = habitRangeFor(habitRange, habitAnchor);
+    const stats = habitStats(r.start, r.end);
+    const todayK = toKey(new Date());
+    const nextDisabled = toKey(r.end) >= todayK;
+
+    let html = `
+      <div class="seg" style="margin-top:0;">
+        ${["week", "month", "year"].map((x) => `<button class="${habitRange === x ? "selected" : ""}" onclick="setHabitRange('${x}')">${x[0].toUpperCase() + x.slice(1)}</button>`).join("")}
+      </div>
+      <div class="range-nav">
+        <button onclick="shiftHabitRange(-1)">‹</button>
+        <div class="range-label">${r.label}</div>
+        <button onclick="shiftHabitRange(1)" ${nextDisabled ? "disabled" : ""}>›</button>
+      </div>`;
+
+    if (!stats) {
+      host.innerHTML = html + `<div class="no-data">No habit data for this period yet.</div>`;
+      return;
+    }
+
+    html += `
+      <div class="summary-card">
+        <div class="summary-pct">${Math.round(stats.overall * 100)}%</div>
+        <div class="summary-text">
+          of your habit goals met<br>
+          ${stats.perfectDays} perfect day${stats.perfectDays === 1 ? "" : "s"} out of ${stats.daysCounted} counted
+          ${stats.endK < toKey(r.end) ? '<div style="opacity:.7;font-size:11.5px;margin-top:4px;">Goals are scaled to the days so far.</div>' : ""}
+        </div>
+      </div>`;
+
+    // Per category, with each habit's bar.
+    const hs = activeHabits();
+    html += categoryOrder(hs).map((cat) => {
+      const rows = hs.filter((h) => h.category === cat);
+      if (!rows.length) return "";
+      const c = stats.byCat[cat];
+      return `
+        <div class="prog-cat">
+          <div class="prog-cat-head"><span>${escapeHtml(cat)}</span><span>${pctText(c.credit, c.target)}</span></div>
+          ${rows.map((h) => {
+            const x = stats.byHabit[h.id];
+            const pct = x.target ? Math.min(100, Math.round((x.credit / x.target) * 100)) : 0;
+            return `
+              <div class="prog-habit">
+                <div class="prog-habit-top"><span>${escapeHtml(h.name)}</span><span>${x.done} / ${x.target}</span></div>
+                <div class="bar"><span style="width:${pct}%"></span></div>
+              </div>`;
+          }).join("")}
+        </div>`;
+    }).join("");
+
+    // Range-specific picture.
+    if (habitRange === "week") html += renderWeekGrid(r, hs);
+    else if (habitRange === "month") html += renderMonthCalendar(r);
+    else html += renderYearHeatmap(r);
+
+    host.innerHTML = html;
+  }
+
+  function renderWeekGrid(r, hs) {
+    const todayK = toKey(new Date()), startK = trackingStart();
+    const days = Array.from({ length: 7 }, (_, i) => addDays(r.start, i));
+    return `
+      <div class="week-grid">
+        <div class="week-row hd"><span style="text-align:left;">Habit</span>${days.map((d) => `<span>${d.toLocaleDateString(undefined, { weekday: "narrow" })}</span>`).join("")}</div>
+        ${hs.map((h) => `
+          <div class="week-row">
+            <span class="nm">${escapeHtml(h.name)}</span>
+            ${days.map((d) => {
+              const k = toKey(d);
+              const out = k > todayK || k < startK;
+              return `<div class="dot ${out ? "off" : isDone(h, k) ? "on" : ""}"></div>`;
+            }).join("")}
+          </div>`).join("")}
+      </div>`;
+  }
+
+  function legendHtml() {
+    return `<div class="legend">Less ${[0, 0.25, 0.5, 0.75, 1].map((f) => `<i style="background:${shade(f)}"></i>`).join("")} More</div>`;
+  }
+
+  function renderMonthCalendar(r) {
+    const todayK = toKey(new Date()), startK = trackingStart();
+    const lead = (r.start.getDay() + 6) % 7; // blanks before the 1st, Monday first
+    const cells = [];
+    for (let i = 0; i < lead; i++) cells.push(`<div></div>`);
+    const dim = r.end.getDate();
+    for (let n = 1; n <= dim; n++) {
+      const d = new Date(r.start.getFullYear(), r.start.getMonth(), n);
+      const k = toKey(d);
+      const future = k > todayK;
+      const f = future || k < startK ? 0 : dayFraction(k);
+      cells.push(`<div class="cell ${future ? "future" : ""} ${k === todayK ? "today" : ""}" style="background:${shade(f)}" title="${k}: ${Math.round(f * 100)}%" onclick="goToHabitDay('${k}')">${n}</div>`);
+    }
+    return `
+      <div class="heat-card">
+        <div class="cal">
+          ${["M", "T", "W", "T", "F", "S", "S"].map((x) => `<div class="hd">${x}</div>`).join("")}
+          ${cells.join("")}
+        </div>
+        ${legendHtml()}
+      </div>`;
+  }
+
+  function renderYearHeatmap(r) {
+    const todayK = toKey(new Date()), startK = trackingStart();
+    const year = r.start.getFullYear();
+    let cells = "";
+    for (let m = 0; m < 12; m++) {
+      cells += `<div class="ml">${new Date(year, m, 1).toLocaleDateString(undefined, { month: "short" }).slice(0, 3)}</div>`;
+      const dim = new Date(year, m + 1, 0).getDate();
+      for (let n = 1; n <= 31; n++) {
+        if (n > dim) { cells += `<div class="ycell none"></div>`; continue; }
+        const k = `${year}-${pad(m + 1)}-${pad(n)}`;
+        const future = k > todayK;
+        const f = future || k < startK ? 0 : dayFraction(k);
+        cells += `<div class="ycell ${future ? "future" : ""}" style="background:${shade(f)}" title="${k}: ${Math.round(f * 100)}%" onclick="goToHabitDay('${k}')"></div>`;
+      }
+    }
+    return `<div class="heat-card"><div class="year-grid">${cells}</div>${legendHtml()}</div>`;
   }
 
   // ---------------------------------------------------------------
