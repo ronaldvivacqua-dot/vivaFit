@@ -346,10 +346,15 @@
 
   // ---------------------------------------------------------------
   // THEME (dark/light)
-  // Persisted per-device via localStorage, so a phone and the gym TV
-  // can each keep their own independent choice. Defaults to dark.
+  // Phones/computers persist the choice per-device via localStorage, so each
+  // keeps its own independent setting. Defaults to dark.
+  // Fire TV's Silk browser ALWAYS starts in dark mode on every load: a
+  // light-mode toggle there lasts only until the page reloads, and nothing
+  // is read from or written to storage on Silk.
   // ---------------------------------------------------------------
   const THEME_KEY = "viva-tv-theme";
+  const IS_SILK = /\bSilk\/|\bAFT[A-Z0-9]/.test(navigator.userAgent || "");
+  let silkTheme = "dark";
 
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
@@ -358,13 +363,15 @@
   }
 
   function getTheme() {
+    if (IS_SILK) return silkTheme;
     try { return localStorage.getItem(THEME_KEY) || "dark"; }
     catch (_) { return "dark"; } // localStorage can be unavailable in rare locked-down browsers
   }
 
   function toggleTheme() {
     const next = getTheme() === "dark" ? "light" : "dark";
-    try { localStorage.setItem(THEME_KEY, next); } catch (_) { /* non-fatal */ }
+    if (IS_SILK) silkTheme = next;
+    else { try { localStorage.setItem(THEME_KEY, next); } catch (_) { /* non-fatal */ } }
     applyTheme(next);
     showToast(next === "light" ? "Light mode" : "Dark mode");
   }
