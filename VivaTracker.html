@@ -224,6 +224,21 @@
   .habit-edit-row .field-row { margin-top:8px; align-items:center; }
   select.field-input.sm { padding:9px 10px; font-size:14px; }
 
+  /* Nutrition */
+  .nutri-card { background:var(--panel); border:1px solid var(--panel-raised); border-radius:14px; padding:14px; margin-top:10px; cursor:pointer; }
+  .nutri-top { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+  .nutri-title { font-family:'Oswald',sans-serif; font-size:16px; }
+  .nutri-val { font-family:'IBM Plex Mono',monospace; font-size:14px; color:var(--accent2); }
+  .nutri-macros { display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--gray); margin-top:10px; }
+  .nutri-hint { font-size:11.5px; color:var(--teal); margin-top:8px; }
+  .bars7 { display:flex; align-items:flex-end; gap:6px; height:90px; margin-top:12px; position:relative; }
+  .bars7 .col { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
+  .bars7 .b { width:100%; border-radius:5px 5px 0 0; background:var(--panel-raised); min-height:2px; }
+  .bars7 .b.hit { background:var(--accent2); }
+  .bars7 .b.miss { background:var(--teal); }
+  .bars7 .l { font-family:'IBM Plex Mono',monospace; font-size:9.5px; opacity:.65; margin-top:4px; }
+  .bars7 .goal-line { position:absolute; left:0; right:0; border-top:1.5px dashed var(--gray); opacity:.5; }
+
   @media (max-width: 420px) {
     .wordmark { font-size: 17px; }
   }
@@ -314,18 +329,26 @@
       habits: DEFAULT_HABITS.map((h) => ({ ...h, active: true })),
       habitLog: {},
       habitsStart: toKey(new Date()),
+      nutrition: {},      // { "YYYY-MM-DD": { protein, calories, carbs, fat } }
+      proteinGoal: null,  // grams per day
     };
   }
   // Older log files have no habit data; fill it in without touching their lifts.
   function normalizeLog(data) {
     const base = newLog();
-    return {
+    const out = {
       exercises: data.exercises && data.exercises.length ? data.exercises : base.exercises,
       entries: data.entries || [],
       habits: data.habits && data.habits.length ? data.habits : base.habits,
       habitLog: data.habitLog || {},
       habitsStart: data.habitsStart || base.habitsStart,
+      nutrition: data.nutrition || {},
+      proteinGoal: data.proteinGoal || null,
     };
+    // Habits saved before macros existed don't know which ones check themselves.
+    const autoById = { workout: "workout", food: "food", protein: "protein" };
+    out.habits.forEach((h) => { if (!h.auto && autoById[h.id]) h.auto = autoById[h.id]; });
+    return out;
   }
 
   log = newLog();
@@ -501,6 +524,7 @@
       <div id="tab-body"></div>
       ${sheet ? renderSheet() : ""}
       ${habitSheet ? renderHabitSheet() : ""}
+      ${nutritionSheet ? renderNutritionSheet() : ""}
     `;
 
     if (activeTab === "log") renderLogTab();
@@ -508,7 +532,7 @@
     else renderProgressTab();
   }
 
-  window.setTab = (tab) => { activeTab = tab; sheet = null; habitSheet = false; render(); };
+  window.setTab = (tab) => { activeTab = tab; sheet = null; habitSheet = false; nutritionSheet = false; render(); };
 
   // ---------------------------------------------------------------
   // LOG TAB
@@ -851,7 +875,15 @@
   const workoutLogged = (key) => log.entries.some((e) => e.date === key);
   // A day's check is the member's own tap if there is one; otherwise the
   // Workout habit falls back to "did you log a result that day".
-  function autoValue(h, key) { return h.auto === "workout" ? workoutLogged(key) : false; }
+  const nutritionFor = (key) => log.nutrition[key] || null;
+  function autoValue(h, key) {
+    if (h.auto === "workout") return workoutLogged(key);
+    const n = nutritionFor(key);
+    if (h.auto === "food") return !!n;                                   // any macros logged = you tracked your food
+    if (h.auto === "protein") return !!(n && n.protein != null && log.proteinGoal && n.protein >= log.proteinGoal);
+    return false;
+  }
+  const AUTO_NOTE = { workout: "from your logged workout", food: "from your logged macros", protein: "from your protein total" };
   function isDone(h, key) {
     const day = log.habitLog[key];
     if (day && day[h.id] !== undefined) return !!day[h.id];
@@ -955,13 +987,13 @@
         <div class="cat-label"><span>${escapeHtml(cat)}</span><span>${catDone}/${rows.length}</span></div>
         ${rows.map((h) => {
           const done = isDone(h, key);
-          const isAuto = h.auto === "workout" && done && !(log.habitLog[key] && log.habitLog[key][h.id] !== undefined);
+          const isAuto = !!h.auto && done && !(log.habitLog[key] && log.habitLog[key][h.id] !== undefined);
           return `
             <div class="habit-row ${done ? "done" : ""}" onclick="toggleHabit('${h.id}')">
               <div class="habit-check">✓</div>
               <div>
                 <div class="habit-name">${escapeHtml(h.name)}${isAuto ? '<span class="badge">auto</span>' : ""}</div>
-                <div class="habit-sub">${weekDone(h, selectedDate)} of ${h.weeklyGoal} this week${isAuto ? " · from your logged workout" : ""}</div>
+                <div class="habit-sub">${weekDone(h, selectedDate)} of ${h.weeklyGoal} this week${isAuto ? " · " + AUTO_NOTE[h.auto] : ""}</div>
               </div>
             </div>`;
         }).join("")}`;
@@ -977,6 +1009,7 @@
           </div>
           <button class="link-btn" onclick="openHabitSheet()">Edit habits</button>
         </div>
+        ${renderNutritionCard(key)}
         ${groups || '<div class="empty-hint">No habits yet. Tap Edit habits to add some.</div>'}
       </main>`;
     const sel = body.querySelector(".date-chip.selected");
@@ -1053,6 +1086,117 @@
     render();
   };
 
+
+  // ---------------------------------------------------------------
+  // NUTRITION — protein goal + daily macro entry
+  // ---------------------------------------------------------------
+  let nutritionSheet = false;
+  const numOrDash = (v, unit) => (v == null ? "–" : v + unit);
+
+  function renderNutritionCard(key) {
+    const n = nutritionFor(key), goal = log.proteinGoal;
+    const p = n && n.protein != null ? n.protein : null;
+    const pct = goal && p != null ? Math.min(100, Math.round((p / goal) * 100)) : 0;
+    const hint = !goal ? "Tap to set your protein goal and log macros"
+      : n ? "Tap to edit" : "Tap to log this day's macros";
+    return `
+      <div class="nutri-card" onclick="openNutritionSheet()">
+        <div class="nutri-top"><span class="nutri-title">Protein</span><span class="nutri-val">${p == null ? "–" : p}${goal ? " / " + goal : ""} g</span></div>
+        <div class="bar"><span style="width:${pct}%"></span></div>
+        <div class="nutri-macros">
+          <span>${numOrDash(n && n.calories, " kcal")}</span><span>${numOrDash(n && n.carbs, " g carbs")}</span><span>${numOrDash(n && n.fat, " g fat")}</span>
+        </div>
+        <div class="nutri-hint">${hint}</div>
+      </div>`;
+  }
+
+  function renderNutritionSheet() {
+    const n = nutritionFor(toKey(selectedDate)) || {};
+    const val = (v) => (v == null ? "" : v);
+    return `
+      <div class="sheet-backdrop" onclick="closeNutritionSheet(event)">
+        <div class="sheet" onclick="event.stopPropagation()">
+          <div class="sheet-handle"></div>
+          <div class="sheet-title-row">
+            <span class="sheet-title">Macros · ${selectedDate.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>
+            <button class="icon-btn" onclick="closeNutritionSheet()">✕</button>
+          </div>
+          <div class="habit-sub" style="margin-bottom:2px;">Copy today's totals from MyFitnessPal. Only protein is needed.</div>
+          <div class="field-row">
+            <div style="flex:1;"><div class="field-label">Protein (g)</div><input type="number" inputmode="decimal" class="field-input" id="n-protein" value="${val(n.protein)}" /></div>
+            <div style="flex:1;"><div class="field-label">Calories</div><input type="number" inputmode="decimal" class="field-input" id="n-calories" value="${val(n.calories)}" /></div>
+          </div>
+          <div class="field-row">
+            <div style="flex:1;"><div class="field-label">Carbs (g)</div><input type="number" inputmode="decimal" class="field-input" id="n-carbs" value="${val(n.carbs)}" /></div>
+            <div style="flex:1;"><div class="field-label">Fat (g)</div><input type="number" inputmode="decimal" class="field-input" id="n-fat" value="${val(n.fat)}" /></div>
+          </div>
+          <div class="field-label">Daily protein goal (g)</div>
+          <input type="number" inputmode="decimal" class="field-input" id="n-goal" value="${val(log.proteinGoal)}" placeholder="e.g. 150" />
+          <div class="habit-sub" style="margin-top:6px;">"Hit protein goal" checks itself when a day's protein reaches this number. Changing it re-scores past days.</div>
+          <button class="btn block" style="margin-top:16px;" onclick="saveNutrition()">Save</button>
+          ${nutritionFor(toKey(selectedDate)) ? `<button class="btn ghost block" style="margin-top:8px;" onclick="clearNutrition()">Clear this day</button>` : ""}
+        </div>
+      </div>`;
+  }
+  window.openNutritionSheet = () => { nutritionSheet = true; render(); };
+  window.closeNutritionSheet = (e) => { if (e && e.target !== e.currentTarget) return; nutritionSheet = false; render(); };
+  window.saveNutrition = () => {
+    const read = (id) => { const v = parseFloat(document.getElementById(id).value); return isNaN(v) || v < 0 ? null : Math.round(v * 10) / 10; };
+    const entry = {};
+    [["protein", "n-protein"], ["calories", "n-calories"], ["carbs", "n-carbs"], ["fat", "n-fat"]].forEach(([f, id]) => {
+      const v = read(id); if (v != null) entry[f] = v;
+    });
+    const goal = read("n-goal");
+    if (goal) log.proteinGoal = goal;
+    const key = toKey(selectedDate);
+    if (Object.keys(entry).length) log.nutrition[key] = entry; else delete log.nutrition[key];
+    scheduleSave();
+    nutritionSheet = false;
+    render();
+  };
+  window.clearNutrition = () => {
+    delete log.nutrition[toKey(selectedDate)];
+    scheduleSave();
+    nutritionSheet = false;
+    render();
+  };
+
+  // Protein and calories over a date range, for the Progress tab.
+  function nutritionStats(start, end) {
+    const todayK = toKey(new Date());
+    const sK = toKey(start), eK = toKey(end) > todayK ? todayK : toKey(end);
+    const days = Object.keys(log.nutrition).filter((k) => k >= sK && k <= eK);
+    const avg = (f) => { const v = days.map((k) => log.nutrition[k][f]).filter((x) => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
+    const proteinDays = days.filter((k) => log.nutrition[k].protein != null);
+    const hit = log.proteinGoal ? proteinDays.filter((k) => log.nutrition[k].protein >= log.proteinGoal).length : null;
+    return { logged: days.length, proteinDays: proteinDays.length, hit, protein: avg("protein"), calories: avg("calories"), carbs: avg("carbs"), fat: avg("fat") };
+  }
+
+  function renderNutritionProgress(r) {
+    const ns = nutritionStats(r.start, r.end);
+    if (!ns.logged) return "";
+    const goal = log.proteinGoal;
+    let bars = "";
+    if (habitRange === "week") {
+      const days = Array.from({ length: 7 }, (_, i) => addDays(r.start, i));
+      const vals = days.map((d) => { const n = nutritionFor(toKey(d)); return n && n.protein != null ? n.protein : 0; });
+      const max = Math.max(goal || 0, ...vals, 1);
+      bars = `<div class="bars7">
+        ${goal ? `<div class="goal-line" style="bottom:calc(${(goal / max) * 100}% * 0.8 + 16px);"></div>` : ""}
+        ${days.map((d, i) => `<div class="col"><div class="b ${vals[i] && goal ? (vals[i] >= goal ? "hit" : "miss") : ""}" style="height:calc(${(vals[i] / max) * 100}% * 0.8)" title="${vals[i]} g"></div><div class="l">${d.toLocaleDateString(undefined, { weekday: "narrow" })}</div></div>`).join("")}
+      </div>`;
+    }
+    return `
+      <div class="prog-cat">
+        <div class="prog-cat-head"><span>Nutrition</span><span>${ns.hit == null ? "" : ns.hit + " of " + ns.proteinDays + " days at goal"}</span></div>
+        <div class="nutri-macros" style="margin-top:0;">
+          <span>${numOrDash(ns.protein, " g protein")}</span><span>${numOrDash(ns.calories, " kcal")}</span><span>${numOrDash(ns.carbs, " g carbs")}</span><span>${numOrDash(ns.fat, " g fat")}</span>
+        </div>
+        <div class="habit-sub">Daily averages across ${ns.logged} logged day${ns.logged === 1 ? "" : "s"}${goal ? ` · goal ${goal} g protein` : ""}</div>
+        ${bars}
+      </div>`;
+  }
+
   // ---------------------------------------------------------------
   // HABITS — progress (week / month / year)
   // ---------------------------------------------------------------
@@ -1114,6 +1258,8 @@
           ${stats.endK < toKey(r.end) ? '<div style="opacity:.7;font-size:11.5px;margin-top:4px;">Goals are scaled to the days so far.</div>' : ""}
         </div>
       </div>`;
+
+    html += renderNutritionProgress(r);
 
     // Per category, with each habit's bar.
     const hs = activeHabits();
