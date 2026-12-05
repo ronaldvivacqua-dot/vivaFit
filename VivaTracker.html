@@ -231,6 +231,8 @@
   .nutri-val { font-family:'IBM Plex Mono',monospace; font-size:14px; color:var(--accent2); }
   .nutri-macros { display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--gray); margin-top:10px; }
   .nutri-hint { font-size:11.5px; color:var(--teal); margin-top:8px; }
+  .fs-row { display:flex; align-items:center; gap:14px; margin:4px 2px 0; font-size:12px; color:var(--gray); }
+  .fs-row .link-btn { padding:6px 0; font-size:12.5px; }
   .bars7 { display:flex; align-items:flex-end; gap:6px; height:90px; margin-top:12px; position:relative; }
   .bars7 .col { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
   .bars7 .b { width:100%; border-radius:5px 5px 0 0; background:var(--panel-raised); min-height:2px; }
@@ -262,6 +264,11 @@
   const CLIENT_ID = "249539347836-0ich1f0igial0mk9sujb6unm63ghhtn8.apps.googleusercontent.com";
   const LOG_SCOPE = "https://www.googleapis.com/auth/drive.file";
   const LOG_FILE_NAME = "viva-fitness-performance-log.json";
+
+  // FatSecret bridge: the Cloudflare Worker from fatsecret-worker.js.
+  // Leave empty to hide the FatSecret controls (manual macro entry still works).
+  // Example: "https://viva-fatsecret.yourname.workers.dev"  (no trailing slash)
+  const FATSECRET_WORKER_URL = "https://viva-fatsecret.ronald-vivacqua.workers.dev";
 
   const DEFAULT_EXERCISES = ["Front Squat", "Back Squat", "Deadlift", "Bench Press", "Shoulder Press", "Clean"];
 
@@ -392,6 +399,7 @@
         await loadLogFile();
         await loadSchedule();
         render();
+        syncFatSecret(14, true); // quietly pull recent days; no-op unless the bridge is set up
       },
     });
   }
@@ -1010,6 +1018,7 @@
           <button class="link-btn" onclick="openHabitSheet()">Edit habits</button>
         </div>
         ${renderNutritionCard(key)}
+        ${renderFatSecretRow()}
         ${groups || '<div class="empty-hint">No habits yet. Tap Edit habits to add some.</div>'}
       </main>`;
     const sel = body.querySelector(".date-chip.selected");
@@ -1121,7 +1130,7 @@
             <span class="sheet-title">Macros · ${selectedDate.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>
             <button class="icon-btn" onclick="closeNutritionSheet()">✕</button>
           </div>
-          <div class="habit-sub" style="margin-bottom:2px;">Copy today's totals from MyFitnessPal. Only protein is needed.</div>
+          <div class="habit-sub" style="margin-bottom:2px;">Enter the day's totals from your food app. Only protein is needed.${FATSECRET_WORKER_URL ? " Days synced from FatSecret overwrite what you type here." : ""}</div>
           <div class="field-row">
             <div style="flex:1;"><div class="field-label">Protein (g)</div><input type="number" inputmode="decimal" class="field-input" id="n-protein" value="${val(n.protein)}" /></div>
             <div style="flex:1;"><div class="field-label">Calories</div><input type="number" inputmode="decimal" class="field-input" id="n-calories" value="${val(n.calories)}" /></div>
@@ -1159,6 +1168,69 @@
     scheduleSave();
     nutritionSheet = false;
     render();
+  };
+
+
+  // ---------------------------------------------------------------
+  // FATSECRET SYNC (through the Cloudflare Worker)
+  // ---------------------------------------------------------------
+  let fsStatus = "";
+  const fsKey = () => { try { return localStorage.getItem("viva-fs-key") || ""; } catch (_) { return ""; } };
+  function setFsStatus(text) {
+    fsStatus = text;
+    const el = document.getElementById("fs-status");
+    if (el) el.textContent = text;
+  }
+  function renderFatSecretRow() {
+    if (!FATSECRET_WORKER_URL) return "";
+    return `
+      <div class="fs-row">
+        <button class="link-btn" onclick="syncFatSecret(14)">Sync FatSecret</button>
+        <a class="link-btn" href="${escapeAttr(FATSECRET_WORKER_URL)}/auth/start" target="_blank" rel="noopener" style="text-decoration:none;">Connect</a>
+        <span id="fs-status">${escapeHtml(fsStatus)}</span>
+      </div>`;
+  }
+
+  // Pulls the last `days` days of totals. A day FatSecret returns replaces
+  // that day's entry here; days with no FatSecret entries are left alone,
+  // so manual entries for them survive.
+  window.syncFatSecret = async (days, silent) => {
+    if (!FATSECRET_WORKER_URL || !accessToken) return;
+    let key = fsKey();
+    if (!key) {
+      if (silent) return;
+      key = (prompt("Enter your FatSecret bridge passphrase:") || "").trim();
+      if (!key) return;
+      try { localStorage.setItem("viva-fs-key", key); } catch (_) { /* works for this session only */ }
+    }
+    setFsStatus("Syncing…");
+    try {
+      const to = toKey(new Date()), from = toKey(addDays(new Date(), -((days || 14) - 1)));
+      const res = await fetch(`${FATSECRET_WORKER_URL}/api/nutrition?from=${from}&to=${to}`, { headers: { "X-Auth": key } });
+      if (res.status === 401) { try { localStorage.removeItem("viva-fs-key"); } catch (_) {} setFsStatus("Passphrase rejected. Tap Sync to retry."); return; }
+      if (res.status === 409) { setFsStatus("Not connected yet. Tap Connect."); return; }
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const r1 = (v) => Math.round(v * 10) / 10;
+      let changed = 0;
+      Object.entries(data.days || {}).forEach(([k, v]) => {
+        if (!isFinite(v.protein)) return;
+        const entry = { protein: r1(v.protein) };
+        if (isFinite(v.calories)) entry.calories = Math.round(v.calories);
+        if (isFinite(v.carbs)) entry.carbs = r1(v.carbs);
+        if (isFinite(v.fat)) entry.fat = r1(v.fat);
+        if (JSON.stringify(log.nutrition[k]) !== JSON.stringify(entry)) { log.nutrition[k] = entry; changed++; }
+      });
+      if (changed) scheduleSave();
+      setFsStatus("Synced " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + (changed ? ` · ${changed} day${changed === 1 ? "" : "s"} updated` : ""));
+      if (changed) {
+        if (activeTab === "habits") renderHabitsTab();
+        else if (activeTab === "progress") renderProgressTab();
+      }
+    } catch (err) {
+      console.error("FatSecret sync failed:", err);
+      setFsStatus("Sync failed. Try again later.");
+    }
   };
 
   // Protein and calories over a date range, for the Progress tab.
