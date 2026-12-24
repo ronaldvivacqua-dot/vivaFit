@@ -20,7 +20,10 @@
     --gray: #c5d6d7;
     --cream: #f6f6f0;
     --chart-grid: #33414f;
+    --logo-a: #b9f3ee; --logo-b: #3fb0d6;
   }
+  .viva-logo { display: block; height: 30px; width: auto; overflow: visible; }
+  .wordmark .viva-logo { height: 30px; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0; background: var(--bg); color: var(--cream);
@@ -304,9 +307,9 @@
     padding: 0 18px; font-size: 12.5px; background: rgba(8,20,30,.38); border-bottom: 1px solid rgba(255,255,255,.09);
     -webkit-backdrop-filter: blur(30px) saturate(160%); backdrop-filter: blur(30px) saturate(160%); }
   .os-menubar .left, .os-menubar .right { display: flex; align-items: center; gap: 16px; }
-  .os-logo { display: flex; align-items: center; gap: 9px; font-family: 'Oswald', sans-serif; font-size: 15px; letter-spacing: .02em; }
-  .os-logo .accent { font-weight: 400; letter-spacing: .14em; color: var(--accent2); }
-  .os-logo svg { filter: drop-shadow(0 0 8px rgba(81,184,182,.6)); }
+    .os-logo { display: flex; align-items: center; }
+  .os-logo .viva-logo { height: 26px; }
+  .os-signin .viva-logo.big { height: 96px; margin-bottom: 6px; filter: drop-shadow(0 0 20px rgba(81,184,182,.4)); }
   .os-menu-item { color: var(--gray); opacity: .8; }
   .os-menubar #save-status { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--gray); opacity: .65; }
   #os-clock { font-variant-numeric: tabular-nums; color: var(--cream); opacity: .9; }
@@ -579,6 +582,12 @@
   // Example: "https://viva-fatsecret.yourname.workers.dev"  (no trailing slash)
   const FATSECRET_WORKER_URL = "https://viva-fatsecret.ronald-vivacqua.workers.dev";
 
+  // VIVA logo, traced from the brand artwork; colours follow --logo-a / --logo-b.
+  const LOGO_PATH = "M161 481C139.2 477.5 119.2 462.4 108.7 441.5C104.2 432.4 58.8 323.2 22.2 233C14.5 214 6.3 194.3 4.1 189.1C1.8 183.9 0.1 179.5 0.3 179.3C0.5 179.2 5.9 188.3 12.4 199.6C18.9 210.8 28.1 226.9 32.9 235.3C37.7 243.7 53.3 271 67.5 296C106.4 364.4 123 393.4 124 394.4C124.5 394.9 122.6 388.6 119.8 380.4C107.7 344.5 53.1 179.6 53.3 179.4C53.5 179.1 87.7 253.1 131 347.5C165.7 423.2 166.1 424 170.6 428.9C183 442.7 200.1 442 215 427.1C221.1 421.1 225.9 413.3 247.2 375.5C254.6 362.3 267.6 339.4 276 324.5C284.4 309.6 296.6 287.9 303.2 276.2C309.8 264.6 315.4 255 315.7 255C315.9 255 315.9 255.3 315.7 255.8C315.4 256.2 306 277.9 294.7 304C230.7 452.4 234.4 444.3 226.7 454.5C220.2 463.2 212.7 469.2 201.5 474.5C188 480.9 174.2 483.1 161 481ZM548.5 480.9C524.1 477.3 504 461.9 491.5 437C477.6 409.5 471.3 388.2 449.5 296.1C433.1 227 420.7 200.6 395.8 182C391.1 178.4 387.3 175.4 387.5 175.2C388.2 174.5 402.2 177.5 410.5 180.1C427.9 185.6 445.5 198.9 455.7 214.4C460.5 221.5 462.6 225.9 495 298C527.7 370.7 548.1 415.4 552.3 423.5C566.7 451.6 596.4 458.6 623.8 440.4L629.1 436.9L627.4 440.2C612.9 468.9 580.5 485.5 548.5 480.9ZM339 356.1L339 232.2L343.7 230.6C354.3 227 366.9 229.3 374.6 236.3L379.1 240.5L379.3 253.5C379.4 260.6 379.4 314.5 379.2 373.2L379 480L359 480L339 480L339 356.1ZM839.6 476.2C837.6 472.2 815.8 423.7 801.5 391.8L792.7 372L733.8 372C700 372 675 371.6 675 371.1C675 368.7 688.1 358.4 695.5 354.9C710 348.2 714.4 347.6 749.7 347.9C766.8 348 781.1 347.7 781.3 347.3C781.6 346.9 778 338.2 773.3 328C768.7 317.8 757.7 293.5 748.9 274C740.1 254.5 732.3 237.9 731.6 237.2C730.9 236.5 728.8 235.7 726.8 235.4C720.6 234.4 718.5 237.5 705.7 266C638.3 416.1 641.7 409.1 629.9 420.9C617.9 433 606.5 438.7 592.6 439.6L585.5 440.1L590.9 437.5C599.5 433.5 606.6 427.4 611.8 419.6C614.8 415.1 629.5 383.9 652.2 333.5C671.8 290.1 696 236.7 705.9 215L723.9 175.5L728.6 175.2C740.7 174.4 760.5 182.4 771.7 192.5C784.1 203.7 781.6 198.6 857.3 368.5C875.2 408.6 893.5 449.6 898 459.5C902.5 469.4 906.4 478.1 906.7 478.8C907.1 479.7 900.2 480 874.3 480L841.4 480L839.6 476.2ZM181.2 422.2C178.1 421.9 177.1 420.3 178.9 418.4C179.4 417.9 186.4 402.6 194.5 384.5C231.7 301.2 262.5 233 266.7 224.5C285.1 187.8 325.8 168.2 362.9 178.1C391.9 185.9 412.1 209.7 426 252.6C430.1 265.3 448.1 334.1 448 336.7C447.9 337.8 447.8 337.6 429.5 294.5C412 253.2 408.1 245.1 400.5 233.4C378.6 199.6 346.3 188.4 315.5 204C299 212.3 290.3 222.9 278.6 249C274.5 258.1 263.5 282.6 254.1 303.5C244.6 324.4 230 356.8 221.7 375.5C208.4 405.3 206 410.1 202 414C195.5 420.6 189.1 423.1 181.2 422.2ZM569.8 422.3C567.5 421.7 567.6 421.4 570 418C573 413.8 601.1 351.5 632 280.5C638.5 265.6 649.3 241.1 656 226C662.7 210.9 672.5 188.6 677.7 176.5C686.2 156.8 690.5 147.5 688.5 153.5C676.8 187.1 671 208.6 663.6 245C661.1 257.4 658 271.3 656.6 276C654.6 283 614.6 373.7 600.6 403.2C593.9 417.2 581 425.3 569.8 422.3ZM675.5 238C691.5 150.8 732.4 76.4 791.3 27.3C796.1 23.3 799.7 20 799.2 20C798.7 20 792.5 22 785.4 24.4C762.9 32.1 743.2 41.1 721 53.9L709.5 60.5L718.5 61.7C732.4 63.7 734.2 67.1 727.6 78.3C722.2 87.6 709.8 106.4 710.3 104.5C710.6 103.4 712.5 98 714.4 92.5C718.4 81.3 719 75.6 716.2 74.5C711.9 72.9 697.6 72.8 683.1 74.5C674.7 75.4 667.7 76 667.5 75.8C667 75.3 679.9 65.4 690.3 58.2C717.8 39.2 748.6 24.1 782.3 12.9C793.6 9.2 828 -0.2 828 0.4C828 0.6 825.1 6.7 821.6 14.1C804.8 49.3 791.2 95.8 785.9 136.4C785.2 141.7 784.4 146 784.1 146C783.8 146 782.4 142.5 781 138.3C777.5 127.6 768 108.2 764.2 104.2C761.7 101.6 760.6 101 758.8 101.6C740.3 107.3 707.6 159.1 682.9 221.5C675.6 239.9 674.9 241.4 675.5 238Z";
+  function vivaLogo(cls) {
+    return '<svg class="viva-logo ' + (cls || "") + '" viewBox="0 0 907 482" role="img" aria-label="VIVA"><defs><linearGradient id="vivaGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--logo-a)"/><stop offset="1" style="stop-color:var(--logo-b)"/></linearGradient></defs><path fill="url(#vivaGrad)" fill-rule="evenodd" d="' + LOGO_PATH + '"/></svg>';
+  }
+
   const DEFAULT_EXERCISES = ["Front Squat", "Back Squat", "Deadlift", "Bench Press", "Shoulder Press", "Clean"];
 
   // Daily habits. Each is a yes/no checkbox per day; weeklyGoal is how many
@@ -817,7 +826,7 @@
 
     if (!accessToken) {
       app.innerHTML = `
-        <header><div class="wordmark">VIVA <span class="accent">FITNESS</span></div></header>
+        <header><div class="wordmark">${vivaLogo()}</div></header>
         <div class="signin-screen">
           <div class="msg">Sign in to track your lifts</div>
           <div class="sub">Your results are saved privately to your own Google Drive — only you can see them.</div>
@@ -829,7 +838,7 @@
 
     app.innerHTML = `
       <header>
-        <div class="wordmark">VIVA <span class="accent">FITNESS</span></div>
+        <div class="wordmark">${vivaLogo()}</div>
         <div style="display:flex;align-items:center;gap:10px;">
           <span id="save-status" style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--gray);opacity:0.6;"></span>
           <button class="btn ghost" onclick="signOut()" style="padding:7px 12px;font-size:12px;">Sign out</button>
@@ -1796,7 +1805,6 @@
   const resetHtmlCache = () => Object.keys(lastHtml).forEach((k) => delete lastHtml[k]);
 
   const wallHtml = () => `<div class="os-wall"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div><div class="os-grain"></div>`;
-  const logoSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10.5" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/><path d="M6.5 8.5 12 17l5.5-8.5" stroke="#51b8b6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
   function renderDeskSignin() {
     deskBuilt = false;
@@ -1806,8 +1814,7 @@
       <div class="os-shell" id="desk-signin">
         ${wallHtml()}
         <div class="os-signin glass">
-          ${logoSvg.replace('width="22" height="22"', 'width="54" height="54"')}
-          <h1>VIVA <span style="font-weight:400;letter-spacing:.14em;color:var(--accent2);">FITNESS</span></h1>
+          ${vivaLogo("big")}
           <p>Your training and habits in one place. Results are saved privately to your own Google Drive, and only you can see them.</p>
           <button class="btn" onclick="signIn()" style="padding:12px 26px;font-size:14px;">Sign in with Google</button>
         </div>
@@ -1823,7 +1830,7 @@
         ${wallHtml()}
         <div class="os-menubar">
           <div class="left">
-            <div class="os-logo">${logoSvg}<span>VIVA <span class="accent">FITNESS</span></span></div>
+            <div class="os-logo">${vivaLogo()}</div>
             <span class="os-menu-item">Dashboard</span>
           </div>
           <div class="right">
