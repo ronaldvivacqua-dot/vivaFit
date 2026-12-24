@@ -535,6 +535,8 @@
   /* ---- sign-in ---- */
   .os-signin { position: relative; z-index: 3; margin: auto; width: min(440px, 90vw); padding: 44px 40px 40px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
   .os-signin h1 { margin: 6px 0 0; font-family: 'Oswald', sans-serif; font-weight: 500; font-size: 30px; }
+  .os-signin .msg { font-family: 'Oswald', sans-serif; font-size: 24px; }
+  .os-signin .sub { font-size: 14px; color: var(--gray); margin-top: -6px; }
   .os-signin p { margin: 0 0 8px; font-size: 14px; line-height: 1.6; color: var(--gray); }
 
   /* ---- first paint ---- */
@@ -552,6 +554,15 @@
     .tb-date { min-width: 220px; } .tb-title { font-size: 24px; }
   }
     @media (prefers-reduced-motion: reduce) { .os-wall i, .os-shell.boot .win, .os-shell.boot .os-dock { animation: none !important; } .glass::after { display: none; } }
+
+
+  /* Session-timed-out banner (persistent sign-in) */
+  #reauth { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: 14px;
+    padding: 10px 12px 10px 18px; border-radius: 18px; font-size: 13px; color: var(--cream); max-width: 92vw;
+    background: rgba(14,30,44,.92); border: 1px solid rgba(255,255,255,.2); box-shadow: 0 18px 40px rgba(0,0,0,.5); }
+  #reauth .btn { padding: 8px 16px; flex: none; }
+  .link-btn { background: none; border: none; color: var(--accent2, #51b8b6); font-family: 'Inter', sans-serif; font-weight: 600; font-size: 13px; cursor: pointer; padding: 8px 0; }
+  .signin-screen .sub { font-size: 13px; color: var(--gray); opacity: .75; max-width: 320px; line-height: 1.5; }
 
   @media (max-width: 420px) {
     .wordmark { font-size: 17px; }
@@ -618,6 +629,7 @@
   let tokenClient = null;
   let schedule = { workoutsByDate: {} };   // read-only, from the shared file
   let logFileId = null;
+  let logLoaded = false; // true once your log was read from Drive; saving is blocked until then so a failed load can't overwrite your data
   let log; // this member's own data (lifts, habits, daily checks); initialised just below, once the helpers exist
   let selectedDate = new Date();
   let activeTab = "log"; // "log" | "habits" | "progress"
@@ -706,34 +718,138 @@
   // ---------------------------------------------------------------
   // GOOGLE SIGN-IN + PERSONAL LOG FILE
   // ---------------------------------------------------------------
+  // ---------------------------------------------------------------
+  // PERSISTENT SIGN-IN
+  // Google only gives a page like this 1-hour tokens, so "stay signed in" is:
+  //   1. keep the token on this device until it expires (reopening within the
+  //      hour needs no sign-in at all),
+  //   2. remember which account you are, and
+  //   3. renew quietly afterwards, or with one tap on "Continue".
+  // Signing out forgets everything on this device.
+  // ---------------------------------------------------------------
+  const AUTH_KEY = "viva-auth-tracker";
+  let tokenExp = 0, authEmail = "", restoring = false, pendingAuth = null;
+  const authGet = () => { try { return JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); } catch (_) { return null; } };
+  const authSet = (o) => { try { if (o) localStorage.setItem(AUTH_KEY, JSON.stringify(o)); else localStorage.removeItem(AUTH_KEY); } catch (_) { /* private mode: works for this visit only */ } };
+  const tokenValid = () => !!accessToken && Date.now() < tokenExp - 30000;
+
+  function rememberToken(resp) {
+    accessToken = resp.access_token;
+    tokenExp = Date.now() + (Number(resp.expires_in) || 3600) * 1000;
+    authSet({ t: accessToken, exp: tokenExp, email: authEmail });
+  }
+  // Learns the account's email (used as a hint for quiet renewals) and proves
+  // the token still works. Returns false only if Google says it is no longer valid.
+  async function lookupEmail() {
+    try {
+      const r = await fetch("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)", { headers: { Authorization: "Bearer " + accessToken } });
+      if (r.status === 401 || r.status === 403) return false;
+      if (r.ok) {
+        const j = await r.json();
+        if (j.user && j.user.emailAddress) { authEmail = j.user.emailAddress; authSet({ t: accessToken, exp: tokenExp, email: authEmail }); }
+      }
+      return true;
+    } catch (_) { return true; } // offline blip: don't treat it as a revoked token
+  }
+
   function initGoogle() {
     tokenClient = google.accounts.oauth2.initTokenClient({
       client_id: CLIENT_ID,
       scope: LOG_SCOPE,
       callback: async (resp) => {
-        if (resp.error) { alert("Sign-in failed: " + resp.error); return; }
-        accessToken = resp.access_token;
-        await findOrCreateLogFile();
-        await loadLogFile();
-        await loadSchedule();
-        render();
-        syncFatSecret(14, true); // quietly pull recent days; no-op unless the bridge is set up
+        if (resp.error) {
+          if (pendingAuth) pendingAuth(false);
+          else if (resp.error !== "popup_closed" && resp.error !== "access_denied") alert("Sign-in failed: " + resp.error);
+          return;
+        }
+        rememberToken(resp);
+        if (pendingAuth) { pendingAuth(true); return; }   // a renewal while you were working
+        restoring = true; render();
+        await lookupEmail();
+        await postSignIn();
+        restoring = false; render();
       },
+      error_callback: () => { if (pendingAuth) pendingAuth(false); },
     });
   }
 
-  function signIn() {
-    if (CLIENT_ID.startsWith("YOUR_CLIENT_ID")) {
-      alert("This page isn't connected to Google yet.");
-      return;
-    }
-    tokenClient.requestAccessToken();
+  // mode: undefined = first sign-in, "resume" = same account, "switch" = pick another
+  function signIn(mode) {
+    if (CLIENT_ID.startsWith("YOUR_CLIENT_ID")) { alert("This page isn't connected to Google yet."); return; }
+    if (mode === "switch") { authEmail = ""; authSet(null); tokenClient.requestAccessToken({ prompt: "select_account" }); }
+    else if (mode === "resume" && authEmail) tokenClient.requestAccessToken({ prompt: "", hint: authEmail });
+    else tokenClient.requestAccessToken();
   }
   function signOut() {
-    accessToken = null;
-    logFileId = null;
-    log = newLog();
+    authSet(null); authEmail = ""; accessToken = null; tokenExp = 0;
+    showReauth(false);
+    log = newLog(); logFileId = null; logLoaded = false;
     render();
+  }
+
+  // Quiet renewal. Browsers may refuse the popup when you haven't just clicked or typed,
+  // so a failure here is normal; the "Reconnect" banner below covers it.
+  function refreshToken() {
+    return new Promise((resolve) => {
+      let done = false;
+      const fin = (ok) => { if (!done) { done = true; pendingAuth = null; resolve(ok); } };
+      pendingAuth = fin;
+      setTimeout(() => fin(false), 25000);
+      try { tokenClient.requestAccessToken({ prompt: "", hint: authEmail || undefined }); } catch (_) { fin(false); }
+    });
+  }
+  async function ensureToken() {
+    if (tokenValid()) return true;
+    const ok = await refreshToken();
+    showReauth(!ok);
+    return ok;
+  }
+  function showReauth(on) {
+    let el = document.getElementById("reauth");
+    if (on && !el) {
+      el = document.createElement("div");
+      el.id = "reauth";
+      el.innerHTML = '<span>Your Google session timed out. Your changes are safe on this page.</span><button class="btn" onclick="reconnect()">Reconnect</button>';
+      document.body.appendChild(el);
+    } else if (!on && el) el.remove();
+  }
+  window.reconnect = async () => {
+    const ok = await refreshToken();
+    showReauth(!ok);
+    if (ok) saveLogFile();
+  };
+
+  // On open: reuse a still-valid token; otherwise render() offers "Continue as <email>".
+  async function restoreSession() {
+    const s = authGet();
+    if (!s) return;
+    authEmail = s.email || "";
+    if (s.t && s.exp > Date.now() + 60000) {
+      accessToken = s.t; tokenExp = s.exp;
+      if (await lookupEmail()) { await postSignIn(); return; }
+      accessToken = null; tokenExp = 0;
+    }
+  }
+  function startSession() {
+    restoring = !!authGet();
+    render();
+    restoreSession().catch((e) => { console.error(e); accessToken = null; }).finally(() => { restoring = false; render(); });
+  }
+
+  // What the signed-out screen shows: spinner, "Continue as", or the first-time button.
+  function signinPanel(firstTimeHtml) {
+    if (restoring) return '<div class="msg">Signing you in…</div>';
+    if (authEmail) return `<div class="msg">Welcome back</div><div class="sub">${escapeHtml(authEmail)}</div>
+      <button class="btn" onclick="signIn('resume')">Continue</button>
+      <button class="link-btn" onclick="signIn('switch')">Use a different account</button>`;
+    return firstTimeHtml;
+  }
+
+  async function postSignIn() {
+    await findOrCreateLogFile();
+    await loadLogFile();
+    await loadSchedule();
+    setTimeout(() => syncFatSecret(14, true), 300); // quietly pull recent FatSecret days
   }
 
   async function findOrCreateLogFile() {
@@ -780,6 +896,7 @@
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       log = normalizeLog(data);
+      logLoaded = true;
       // First time a pre-habits file loads: save so the habit start date sticks.
       if (!data.habitsStart || !data.habits) scheduleSave();
     } catch (err) {
@@ -795,6 +912,8 @@
   }
   async function saveLogFile() {
     if (!logFileId) return;
+    if (!logLoaded) { setSaveStatus("Not saved: your log didn't load"); return; }
+    if (!(await ensureToken())) { setSaveStatus("Not saved yet. Reconnect."); return; }
     try {
       const res = await fetch(
         `https://www.googleapis.com/upload/drive/v3/files/${logFileId}?uploadType=media`,
@@ -804,6 +923,7 @@
           body: JSON.stringify(log),
         }
       );
+      if (res.status === 401) { tokenExp = 0; showReauth(true); }
       if (!res.ok) throw new Error("HTTP " + res.status);
       setSaveStatus("Saved");
     } catch (err) {
@@ -827,10 +947,10 @@
     if (!accessToken) {
       app.innerHTML = `
         <header><div class="wordmark">${vivaLogo()}</div></header>
-        <div class="signin-screen">
+        <div class="signin-screen">${signinPanel(`
           <div class="msg">Sign in to track your lifts</div>
           <div class="sub">Your results are saved privately to your own Google Drive — only you can see them.</div>
-          <button class="btn" onclick="signIn()">Sign in with Google</button>
+          <button class="btn" onclick="signIn()">Sign in with Google</button>`)}
         </div>
       `;
       return;
@@ -1815,8 +1935,8 @@
         ${wallHtml()}
         <div class="os-signin glass">
           ${vivaLogo("big")}
-          <p>Your training and habits in one place. Results are saved privately to your own Google Drive, and only you can see them.</p>
-          <button class="btn" onclick="signIn()" style="padding:12px 26px;font-size:14px;">Sign in with Google</button>
+          ${signinPanel(`<p>Your training and habits in one place. Results are saved privately to your own Google Drive, and only you can see them.</p>
+          <button class="btn" onclick="signIn()" style="padding:12px 26px;font-size:14px;">Sign in with Google</button>`)}
         </div>
       </div>`;
   }
@@ -2182,7 +2302,7 @@
       if (window.google && google.accounts) {
         clearInterval(wait);
         initGoogle();
-        render();
+        startSession();
       }
     }, 100);
   });
